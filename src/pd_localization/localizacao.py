@@ -5,7 +5,6 @@ import warnings
 from itertools import product
 from dataclasses import dataclass, field
 from collections.abc import Callable
-from scipy.optimize import fsolve
 
 from pd_localization.gcc import sff_gcc, gcc_phat
 
@@ -326,7 +325,7 @@ def batch_tau_estimates(
 
 
 def solve_newton_raphson(
-    exp, func, jacobian_func, initial_guess, taus, lam=0.01, max_iter=25, tol=1e-5
+    exp, func, jacobian_func, initial_guess, taus, lam=0.05, max_iter=25, tol=1e-5
 ):
     v = np.array(initial_guess, dtype=float)
     dim = len(v)

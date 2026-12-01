@@ -26,5 +26,5 @@ for ax, s, title in zip(axs.reshape(-1), scenarios, s_values):
     ax.set_ylabel("Erro Médio (amostras)")
     ax.set_ylim(0, 7)
     ax.grid(visible=True, axis="y", alpha=0.5)
-    # plt.xticklabels(methods, rotation=45)
+    ax.set_xticklabels(methods, rotation=45)
 plt.show()

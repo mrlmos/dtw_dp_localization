@@ -4,7 +4,7 @@ import time
 
 from .experiment_loader import Experiment
 from .dtw import gen_cost_matrix, backtracking
-from .gcc import gcc_phat, sff_gcc
+from .gcc import gcc_phat, sff_gcc, gcc_ps
 from .preprocessing import (
     cum_energy_exp,
     norm_zero_mean,
@@ -45,6 +45,18 @@ def mean_loc_gcc_phat(experiments: list[Experiment], mode: str = "3d") -> pd.Dat
     return mean_estimates(to_dataframe(phat_results))
 
 
+def mean_loc_gcc_phat_scot(
+    experiments: list[Experiment], mode: str = "3d"
+) -> pd.DataFrame:
+    start = time.time()
+    phat_estimator = tau_estim_gcc(norm_zero_mean, gcc_ps)
+    phat_taus = batch_tau_estimates(experiments, phat_estimator)
+    phat_results = batch_localization(experiments, phat_taus, mode=mode)
+    end = time.time()
+    print(f"PHAT-SCOT concluido. Tempo: {end - start}s")
+    return mean_estimates(to_dataframe(phat_results))
+
+
 def mean_loc_gcc_sff(experiments: list[Experiment], mode: str = "3d") -> pd.DataFrame:
     start = time.time()
     sff_estimator = tau_estim_sff(norm_zero_mean, sff_gcc)
@@ -62,4 +74,14 @@ def mean_loc_cum(experiments: list[Experiment], mode: str = "3d") -> pd.DataFram
     energy_results = batch_localization(experiments, energy_taus)
     end = time.time()
     print(f"ENERGIA CUMULATIVA concluido. Tempo: {end - start}s")
+    return mean_estimates(to_dataframe(energy_results))
+
+
+def mean_loc_cum_curv(experiments: list[Experiment], mode: str = "3d") -> pd.DataFrame:
+    start = time.time()
+    energy_estimator = tau_estim_energy(energy_criterion, curv_detection)
+    energy_taus = batch_tau_estimates(experiments, energy_estimator)
+    energy_results = batch_localization(experiments, energy_taus)
+    end = time.time()
+    print(f"ENERGIA CUMULATIVA COM CURVA concluido. Tempo: {end - start}s")
     return mean_estimates(to_dataframe(energy_results))
